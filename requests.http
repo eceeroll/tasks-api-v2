@@ -1,0 +1,26 @@
+### Health endpoint
+GET http://localhost:3000/health
+
+### Get all tasks 
+GET http://localhost:3000/tasks
+
+### Get filtered tasks
+GET http://localhost:3000/tasks?done=false
+
+### Get task by ID
+GET http://localhost:3000/tasks/1
+
+### Create new task 
+POST http://localhost:3000/tasks
+Content-Type: application/json
+
+{
+    "title": "solve a leetcode problem"
+}
+
+### Delete task 
+DELETE http://localhost:3000/tasks/2
+
+### Test CORS
+GET http://localhost:3000/tasks
+Origin: http://example.com
