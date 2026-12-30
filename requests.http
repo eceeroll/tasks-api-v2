@@ -1,26 +1,112 @@
-### Health endpoint
-GET http://localhost:3000/health
+@baseUrl = http://localhost:3000
 
-### Get all tasks 
-GET http://localhost:3000/tasks
+### 1. HEALTH — 200
+GET {{baseUrl}}/health
 
-### Get filtered tasks
-GET http://localhost:3000/tasks?done=false
+### 2. GET ALL TASKS — 200
+GET {{baseUrl}}/tasks
 
-### Get task by ID
-GET http://localhost:3000/tasks/1
+### 3. FILTER TASKS — done=false — 200
+GET {{baseUrl}}/tasks?done=false
 
-### Create new task 
-POST http://localhost:3000/tasks
+### 4. FILTER TASKS — done=true — 200
+GET {{baseUrl}}/tasks?done=true
+
+### 5. GET TASK BY ID — 200
+GET {{baseUrl}}/tasks/1
+
+### 6. CREATE TASK — 201
+POST {{baseUrl}}/tasks
 Content-Type: application/json
 
 {
     "title": "solve a leetcode problem"
 }
 
-### Delete task 
-DELETE http://localhost:3000/tasks/2
+### 7. DELETE TASK — 204
+DELETE {{baseUrl}}/tasks/2
 
-### Test CORS
-GET http://localhost:3000/tasks
+# ==========================================
+# ZOD VALIDATION TESTS
+# Expected status: 400
+# ==========================================
+
+### 8. INVALID QUERY — unsupported value
+GET {{baseUrl}}/tasks?done=yes
+
+### 9. INVALID QUERY — uppercase value
+GET {{baseUrl}}/tasks?done=TRUE
+
+### 10. INVALID ID — not a number
+GET {{baseUrl}}/tasks/abc
+
+### 11. INVALID ID — zero
+GET {{baseUrl}}/tasks/0
+
+### 12. INVALID ID — decimal
+GET {{baseUrl}}/tasks/1.5
+
+### 13. INVALID POST — missing title
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{}
+
+### 14. INVALID POST — empty title
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+    "title": ""
+}
+
+### 15. INVALID POST — whitespace-only title
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+    "title": "     "
+}
+
+### 16. INVALID POST — wrong title type
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+    "title": 123
+}
+
+### 17. INVALID POST — title is an array
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+    "title": ["hello"]
+}
+
+# ==========================================
+# ERROR HANDLING TESTS
+# ==========================================
+
+### 18. INVALID JSON — expected 400
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{"title":
+
+### 19. TASK NOT FOUND — expected 404
+GET {{baseUrl}}/tasks/999
+
+### 20. DELETE NON-EXISTENT TASK — expected 404
+DELETE {{baseUrl}}/tasks/999
+
+### 21. INVALID ENDPOINT — expected 404
+GET {{baseUrl}}/unknown
+
+# ==========================================
+# CORS TEST
+# ==========================================
+
+### 22. CORS — inspect response headers
+GET {{baseUrl}}/tasks
 Origin: http://example.com
