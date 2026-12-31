@@ -1,22 +1,16 @@
-import { ZodError } from "zod";
-import { ApiValidationError } from "../types.js";
+import { z } from "zod";
+import type { ApiValidationError } from "../types.js";
 
-function formatZodError(zodError: ZodError): ApiValidationError {
-  const error: ApiValidationError = {
+function formatZodError(issues: z.core.$ZodIssue[]): ApiValidationError {
+  return {
     error: {
       message: "Validation failed",
-      details: [],
+      details: issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      })),
     },
   };
-
-  for (const issue of zodError.issues) {
-    error.error.details.push({
-      field: issue.path.join("."),
-      message: issue.message,
-    });
-  }
-
-  return error;
 }
 
 export default formatZodError;

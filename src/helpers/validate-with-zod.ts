@@ -1,6 +1,6 @@
 import { z } from "zod";
 import formatZodError from "./format-zod-error.js";
-import ValidationError from "../errors/validation-error.js";
+import { ValidationError } from "../errors.js";
 
 function validateWithZod<Output>(
     value: unknown,
@@ -12,7 +12,7 @@ function validateWithZod<Output>(
     // { success: false, error: ...} 
 
     if (!result.success) {
-        throw new ValidationError(formatZodError(result.error));
+        throw new ValidationError(result.error.issues);
     }
 
     return result.data;

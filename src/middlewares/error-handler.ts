@@ -1,30 +1,41 @@
 import type { ErrorRequestHandler } from "express";
-import ValidationError from "../errors/validation-error.js";
+import { AppError, ValidationError } from "../errors.js";
+import formatZodError from "../helpers/format-zod-error.js";
 
-const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
+const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
+    if (res.headersSent) return next(err);
+
+    // validation errors
     if (err instanceof ValidationError) {
-        return res.status(400).json(err.response);
+        return res.status(err.status).json(
+            formatZodError(err.details)
+        );
     }
 
-    if (
-        err instanceof SyntaxError &&
-        "status" in err &&
-        err.status === 400
-    ) {
-        return res.status(400).json({
+    // application errors
+    if (err instanceof AppError) {
+        return res.status(err.status).json({
             error: {
-                message: "Invalid JSON",
-                details: [],
+                message: err.message,
             },
         });
     }
 
+    // invalid JSON body
+    if (err instanceof SyntaxError && "status" in err && err.status === 400) {
+        return res.status(400).json({
+            error: {
+                message: "invalid JSON",
+            },
+        });
+    }
+
+    // log unexpected errors
     console.error(err);
 
     return res.status(500).json({
         error: {
-            message: "Internal server error",
-            details: [],
+            message: "internal server error",
         },
     });
 };

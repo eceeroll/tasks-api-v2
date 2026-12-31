@@ -9,6 +9,7 @@ import {
 import validateWithZod from "./helpers/validate-with-zod.js";
 import logger from "./middlewares/logger.js";
 import errorHandler from "./middlewares/error-handler.js";
+import { AppError, NotFoundError } from "./errors.js";
 
 const app = express();
 
@@ -47,9 +48,7 @@ app.get("/tasks/:id", (req: Request, res: Response) => {
     const task = tasks.find((task) => task.id === params.id);
 
     if (!task)
-        return res.status(404).json({
-            message: "task not found",
-        });
+        throw new NotFoundError("Task", params.id);
 
     return res.status(200).json(task);
 });
@@ -81,9 +80,7 @@ app.delete("/tasks/:id", (req: Request, res: Response) => {
     const taskIndex = tasks.findIndex((task) => task.id === params.id);
 
     if (taskIndex === -1)
-        return res.status(404).json({
-            message: "task not found",
-        });
+        throw new NotFoundError("Task", params.id);
 
     // remove task
     tasks.splice(taskIndex, 1);
@@ -92,10 +89,8 @@ app.delete("/tasks/:id", (req: Request, res: Response) => {
 });
 
 // 404 middleware
-app.use((req: Request, res: Response) => {
-    return res.status(404).json({
-        message: "invalid endpoint",
-    });
+app.use(() => {
+    throw new AppError(404, "invalid endpoint");
 });
 
 // error handler middleware
