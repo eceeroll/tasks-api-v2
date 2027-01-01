@@ -23,7 +23,32 @@ Content-Type: application/json
     "title": "solve a leetcode problem"
 }
 
-### 7. DELETE TASK — 204
+### 7. REPLACE TASK — PUT — 200
+PUT {{baseUrl}}/tasks/1
+Content-Type: application/json
+
+{
+    "title": "read a new book",
+    "done": "true"
+}
+
+### 8. UPDATE TASK — PATCH — 200
+PATCH {{baseUrl}}/tasks/1
+Content-Type: application/json
+
+{
+    "title": "practice TypeScript"
+}
+
+### 9. UPDATE TASK — PATCH — 200
+PATCH {{baseUrl}}/tasks/1
+Content-Type: application/json
+
+{
+    "done": "false"
+}
+
+### 10. DELETE TASK — 204
 DELETE {{baseUrl}}/tasks/2
 
 # ==========================================
@@ -31,28 +56,28 @@ DELETE {{baseUrl}}/tasks/2
 # Expected status: 400
 # ==========================================
 
-### 8. INVALID QUERY — unsupported value
+### 11. INVALID QUERY — unsupported value
 GET {{baseUrl}}/tasks?done=yes
 
-### 9. INVALID QUERY — uppercase value
+### 12. INVALID QUERY — uppercase value
 GET {{baseUrl}}/tasks?done=TRUE
 
-### 10. INVALID ID — not a number
+### 13. INVALID ID — not a number
 GET {{baseUrl}}/tasks/abc
 
-### 11. INVALID ID — zero
+### 14. INVALID ID — zero
 GET {{baseUrl}}/tasks/0
 
-### 12. INVALID ID — decimal
+### 15. INVALID ID — decimal
 GET {{baseUrl}}/tasks/1.5
 
-### 13. INVALID POST — missing title
+### 16. INVALID POST — missing title
 POST {{baseUrl}}/tasks
 Content-Type: application/json
 
 {}
 
-### 14. INVALID POST — empty title
+### 17. INVALID POST — empty title
 POST {{baseUrl}}/tasks
 Content-Type: application/json
 
@@ -60,7 +85,7 @@ Content-Type: application/json
     "title": ""
 }
 
-### 15. INVALID POST — whitespace-only title
+### 18. INVALID POST — whitespace-only title
 POST {{baseUrl}}/tasks
 Content-Type: application/json
 
@@ -68,7 +93,7 @@ Content-Type: application/json
     "title": "     "
 }
 
-### 16. INVALID POST — wrong title type
+### 19. INVALID POST — wrong title type
 POST {{baseUrl}}/tasks
 Content-Type: application/json
 
@@ -76,7 +101,7 @@ Content-Type: application/json
     "title": 123
 }
 
-### 17. INVALID POST — title is an array
+### 20. INVALID POST — title is an array
 POST {{baseUrl}}/tasks
 Content-Type: application/json
 
@@ -84,29 +109,93 @@ Content-Type: application/json
     "title": ["hello"]
 }
 
+### 21. INVALID PUT — missing done
+PUT {{baseUrl}}/tasks/1
+Content-Type: application/json
+
+{
+    "title": "new title"
+}
+
+### 22. INVALID PUT — missing title
+PUT {{baseUrl}}/tasks/1
+Content-Type: application/json
+
+{
+    "done": "true"
+}
+
+### 23. INVALID PUT — invalid done value
+PUT {{baseUrl}}/tasks/1
+Content-Type: application/json
+
+{
+    "title": "new title",
+    "done": "yes"
+}
+
+### 24. INVALID PATCH — empty body
+PATCH {{baseUrl}}/tasks/1
+Content-Type: application/json
+
+{}
+
+### 25. INVALID PATCH — empty title
+PATCH {{baseUrl}}/tasks/1
+Content-Type: application/json
+
+{
+    "title": ""
+}
+
+### 26. INVALID PATCH — invalid done value
+PATCH {{baseUrl}}/tasks/1
+Content-Type: application/json
+
+{
+    "done": "yes"
+}
+
 # ==========================================
 # ERROR HANDLING TESTS
 # ==========================================
 
-### 18. INVALID JSON — expected 400
+### 27. INVALID JSON — expected 400
 POST {{baseUrl}}/tasks
 Content-Type: application/json
 
 {"title":
 
-### 19. TASK NOT FOUND — expected 404
+### 28. TASK NOT FOUND — expected 404
 GET {{baseUrl}}/tasks/999
 
-### 20. DELETE NON-EXISTENT TASK — expected 404
+### 29. DELETE NON-EXISTENT TASK — expected 404
 DELETE {{baseUrl}}/tasks/999
 
-### 21. INVALID ENDPOINT — expected 404
+### 30. PUT NON-EXISTENT TASK — expected 404
+PUT {{baseUrl}}/tasks/999
+Content-Type: application/json
+
+{
+    "title": "new title",
+    "done": "true"
+}
+
+### 31. PATCH NON-EXISTENT TASK — expected 404
+PATCH {{baseUrl}}/tasks/999
+Content-Type: application/json
+
+{
+    "title": "new title"
+}
+
+### 32. INVALID ENDPOINT — expected 404
 GET {{baseUrl}}/unknown
 
 # ==========================================
 # CORS TEST
 # ==========================================
 
-### 22. CORS — inspect response headers
+### 33. CORS — inspect response headers
 GET {{baseUrl}}/tasks
 Origin: http://example.com
