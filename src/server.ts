@@ -1,11 +1,10 @@
 import createApp from "./app.js";
 import createTasksService from "./services/tasks.service.js";
-
-const PORT = 3000;
+import config from "./config.js";
 
 const service = createTasksService();
 const app = createApp(service);
 
-app.listen(PORT, () => {
-  console.log(`Server running at ${PORT}`);
-})
+app.listen(config.port, () => {
+  console.log(`Server running at ${config.port}`);
+});
