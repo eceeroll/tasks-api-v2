@@ -1,99 +1,42 @@
 import express, { type Request, type Response } from "express";
 import cors from "cors";
-import type { Task } from "./types.js";
-import {
-    createTaskSchema,
-    listTaskQuerySchema,
-    taskIdParamSchema
-} from "./schemas/task.schema.js";
-import validateWithZod from "./helpers/validate-with-zod.js";
 import logger from "./middlewares/logger.js";
 import errorHandler from "./middlewares/error-handler.js";
-import { AppError, NotFoundError } from "./errors.js";
+import { AppError } from "./errors.js";
+import type createTasksService from "./services/tasks.service.js";
+import createTasksController from "./controllers/tasks.controller.js";
+import createTasksRouter from "./routes/task.routes.js";
 
-const app = express();
+type TasksService = ReturnType<typeof createTasksService>;
 
-const tasks: Task[] = [
-    { id: 1, title: "go shopping", done: false },
-    { id: 2, title: "read book", done: true },
-];
+const createApp = (service: TasksService) => {
+    const app = express();
 
-app.use(express.json());
-app.use(cors());
-app.use(logger);
+    app.use(express.json());
+    app.use(cors());
+    app.use(logger);
 
-// GET /health
-app.get("/health", (req: Request, res: Response) => {
-    res.status(200).json({
-        message: "everything is ok!",
+    const controller = createTasksController(service);
+    const tasksRouter = createTasksRouter(controller);
+
+    // GET /health
+    app.get("/health", (req: Request, res: Response) => {
+        res.status(200).json({
+            message: "everything is ok!",
+        });
     });
-});
 
-// GET /tasks?done=true
-app.get("/tasks", (req: Request, res: Response) => {
-    const query = validateWithZod(req.query, listTaskQuerySchema);
+    app.use("/tasks", tasksRouter);
 
-    if (query.done === undefined) {
-        return res.status(200).json(tasks);
-    }
-
-    const filteredTasks = tasks.filter((task) => task.done === query.done);
-    return res.status(200).json(filteredTasks);
-});
-
-// GET /tasks/:id
-app.get("/tasks/:id", (req: Request, res: Response) => {
-    const params = validateWithZod(req.params, taskIdParamSchema);
-
-    const task = tasks.find((task) => task.id === params.id);
-
-    if (!task)
-        throw new NotFoundError("Task", params.id);
-
-    return res.status(200).json(task);
-});
-
-// POST /tasks
-app.post("/tasks", (req: Request, res: Response) => {
-    const body = validateWithZod(req.body, createTaskSchema);
-
-    const nextId = Math.max(0, ...tasks.map((task) => task.id)) + 1;
-
-    const newTask = {
-        id: nextId,
-        title: body.title,
-        done: false,
-    };
-
-    tasks.push(newTask);
-
-    return res.status(201).json({
-        message: "task created!",
-        newTask,
+    // 404 middleware
+    app.use((req, res, next) => {
+        next(new AppError(404, "invalid endpoint"));
     });
-});
 
-// DELETE /tasks/:id
-app.delete("/tasks/:id", (req: Request, res: Response) => {
-    const params = validateWithZod(req.params, taskIdParamSchema);
+    // Error handler middleware
+    app.use(errorHandler);
 
-    const taskIndex = tasks.findIndex((task) => task.id === params.id);
+    return app;
+};
 
-    if (taskIndex === -1)
-        throw new NotFoundError("Task", params.id);
-
-    // remove task
-    tasks.splice(taskIndex, 1);
-
-    return res.status(204).end();
-});
-
-// 404 middleware
-app.use(() => {
-    throw new AppError(404, "invalid endpoint");
-});
-
-// error handler middleware
-app.use(errorHandler);
-
-export default app;
+export default createApp;
