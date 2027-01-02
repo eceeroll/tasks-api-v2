@@ -36,11 +36,10 @@ export const taskIdParamSchema = z.object({
 // - title and done are both required.
 // - Trims leading and trailing whitespace from title.
 // - title must contain 1-200 characters after trimming.
-// - Only accepts "true" or "false" for done.
-// - Transforms done into a boolean.
+// - Only accepts boolean for done.
 export const replaceTaskSchema = z.object({
   title: z.string().trim().min(1).max(200),
-  done: z.enum(["true", "false"]).transform(value => value === "true")
+  done: z.boolean(),
 });
 
 // PATCH /tasks/:id
@@ -48,15 +47,11 @@ export const replaceTaskSchema = z.object({
 // - title and done are both optional.
 // - Trims leading and trailing whitespace from title.
 // - title must contain 1-200 characters after trimming.
-// - Only accepts "true" or "false" for done.
-// - Transforms done into a boolean.
+// - Only accepts boolean for done.
 // - At least one field must be provided.
 export const updateTaskSchema = z.object({
   title: z.string().trim().min(1).max(200).optional(),
-  done: z
-    .enum(["true", "false"])
-    .transform(value => value === "true")
-    .optional()
+  done: z.boolean().optional(),
 }).refine(
   data => data.title !== undefined || data.done !== undefined,
   { message: "At least one field must be provided" }

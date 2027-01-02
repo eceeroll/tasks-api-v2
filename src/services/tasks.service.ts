@@ -2,11 +2,8 @@ import type { Task } from "../types.js";
 import { NotFoundError } from "../errors.js";
 import { UpdateTaskInput } from "../schemas/task.schema.js";
 
-function createTasksService() {
-    const tasks: Task[] = [
-        { id: 1, title: "go shopping", done: false },
-        { id: 2, title: "read book", done: true },
-    ];
+function createTasksService(initialTasks: Task[] = []) {
+    const tasks: Task[] = initialTasks.map(task => ({ ...task }));
 
     let nextId = Math.max(0, ...tasks.map(task => task.id)) + 1;
 
