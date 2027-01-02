@@ -9,7 +9,7 @@ import createTasksRouter from "./routes/task.routes.js";
 
 type TasksService = ReturnType<typeof createTasksService>;
 
-const createApp = (service: TasksService) => {
+export const createApp = (service: TasksService) => {
     const app = express();
 
     app.use(express.json());

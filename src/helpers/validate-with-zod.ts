@@ -1,5 +1,4 @@
 import { z } from "zod";
-import formatZodError from "./format-zod-error.js";
 import { ValidationError } from "../errors.js";
 
 function validateWithZod<Output>(

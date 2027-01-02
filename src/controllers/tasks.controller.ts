@@ -13,7 +13,6 @@ const createTasksController = (service: TasksService) => {
             ? service.getAll()
             : service.getFiltered(query.done)
 
-
         return res.status(200).json(tasks);
     };
 
