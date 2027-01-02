@@ -2,19 +2,19 @@ import { z } from "zod";
 import { ValidationError } from "../errors.js";
 
 function validateWithZod<Output>(
-    value: unknown,
-    schema: z.ZodType<Output>
+  value: unknown,
+  schema: z.ZodType<Output>,
 ): Output {
-    const result = schema.safeParse(value);
-    // result is a discriminated union:
-    // { success: true, data: ... } || 
-    // { success: false, error: ...} 
+  const result = schema.safeParse(value);
+  // result is a discriminated union:
+  // { success: true, data: ... } ||
+  // { success: false, error: ...}
 
-    if (!result.success) {
-        throw new ValidationError(result.error.issues);
-    }
+  if (!result.success) {
+    throw new ValidationError(result.error.issues);
+  }
 
-    return result.data;
+  return result.data;
 }
 
 export default validateWithZod;

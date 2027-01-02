@@ -5,7 +5,9 @@ function logger(req: Request, res: Response, next: NextFunction): void {
 
   res.on("finish", () => {
     const elapsed = Date.now() - startTime;
-    console.log(`${req.method} ${req.originalUrl} ${res.statusCode} - ${elapsed}ms`);
+    console.log(
+      `${req.method} ${req.originalUrl} ${res.statusCode} - ${elapsed}ms`,
+    );
   });
 
   next();

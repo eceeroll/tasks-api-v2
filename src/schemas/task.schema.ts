@@ -30,7 +30,6 @@ export const taskIdParamSchema = z.object({
   id: z.coerce.number().int().positive(),
 });
 
-
 // PUT /tasks/:id
 // Validates the request body.
 // - title and done are both required.
@@ -49,13 +48,14 @@ export const replaceTaskSchema = z.object({
 // - title must contain 1-200 characters after trimming.
 // - Only accepts boolean for done.
 // - At least one field must be provided.
-export const updateTaskSchema = z.object({
-  title: z.string().trim().min(1).max(200).optional(),
-  done: z.boolean().optional(),
-}).refine(
-  data => data.title !== undefined || data.done !== undefined,
-  { message: "At least one field must be provided" }
-);
+export const updateTaskSchema = z
+  .object({
+    title: z.string().trim().min(1).max(200).optional(),
+    done: z.boolean().optional(),
+  })
+  .refine((data) => data.title !== undefined || data.done !== undefined, {
+    message: "At least one field must be provided",
+  });
 
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
 export type ListTaskQuery = z.infer<typeof listTaskQuerySchema>;

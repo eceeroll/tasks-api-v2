@@ -73,39 +73,41 @@ The development server automatically restarts when source files change.
 
 ## Available Scripts
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the development server with watch mode |
-| `npm test` | Run all tests once |
-| `npm run typecheck` | Check TypeScript types |
-| `npm run lint` | Run ESLint |
-| `npm run format` | Format files with Prettier |
-| `npm run format:check` | Check formatting without modifying files |
-| `npm run check` | Run typecheck, lint, format check, and tests |
+| Command                | Description                                  |
+| ---------------------- | -------------------------------------------- |
+| `npm run dev`          | Start the development server with watch mode |
+| `npm test`             | Run all tests once                           |
+| `npm run typecheck`    | Check TypeScript types                       |
+| `npm run lint`         | Run ESLint                                   |
+| `npm run format`       | Format files with Prettier                   |
+| `npm run format:check` | Check formatting without modifying files     |
+| `npm run check`        | Run typecheck, lint, format check, and tests |
 
 ## API Endpoints
 
 Base URL: `http://localhost:3000`
 
-| Method | Endpoint | Success | Possible Errors |
-|---|---|---:|---|
-| GET | `/health` | 200 | — |
-| GET | `/tasks` | 200 | — |
-| GET | `/tasks?done=true` | 200 | 400 |
-| GET | `/tasks?done=false` | 200 | 400 |
-| GET | `/tasks/:id` | 200 | 400, 404 |
-| POST | `/tasks` | 201 | 400 |
-| PUT | `/tasks/:id` | 200 | 400, 404 |
-| PATCH | `/tasks/:id` | 200 | 400, 404 |
-| DELETE | `/tasks/:id` | 204 | 400, 404 |
+| Method | Endpoint            | Success | Possible Errors |
+| ------ | ------------------- | ------: | --------------- |
+| GET    | `/health`           |     200 | —               |
+| GET    | `/tasks`            |     200 | —               |
+| GET    | `/tasks?done=true`  |     200 | 400             |
+| GET    | `/tasks?done=false` |     200 | 400             |
+| GET    | `/tasks/:id`        |     200 | 400, 404        |
+| POST   | `/tasks`            |     201 | 400             |
+| PUT    | `/tasks/:id`        |     200 | 400, 404        |
+| PATCH  | `/tasks/:id`        |     200 | 400, 404        |
+| DELETE | `/tasks/:id`        |     204 | 400, 404        |
 
 ### Request Validation
 
 **Task ID**
+
 - Must be a positive integer.
 - Numeric strings are converted into numbers.
 
 **Create task — POST**
+
 - `title` is required.
 - Must be a string.
 - Leading and trailing whitespace is trimmed.
@@ -113,17 +115,20 @@ Base URL: `http://localhost:3000`
 - New tasks are created with `done: false`.
 
 **Replace task — PUT**
+
 - Both `title` and `done` are required.
 - `title` must be a non-empty string after trimming.
 - `done` must be a boolean.
 
 **Update task — PATCH**
+
 - Both fields are optional.
 - At least one field must be provided.
 - Only provided fields are updated.
 - `done` must be a boolean when provided.
 
 **Filter tasks — GET**
+
 - `done` is optional.
 - Only `true` and `false` are accepted.
 
